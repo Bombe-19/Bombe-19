@@ -1,5 +1,3 @@
-
-
 ## 📊 GitHub Stats  
 <div align="center">
   <table>
@@ -49,7 +47,6 @@
         "Total Commits in 2026": "Loading...",
         "Total PRs": "0 🚀",
         "Total Issues": "0 📬",
-        "Contributed to (last year)": "0 🤝"
+        "Contributed to (repos)": "0 🤝"
     }
 }
-
