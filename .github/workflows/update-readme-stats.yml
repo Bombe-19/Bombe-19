@@ -17,7 +17,6 @@ jobs:
 
       - name: Fetch GitHub Stats & Update README
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           USERNAME: Bombe-19
         run: |
           python3 - << 'EOF'
@@ -28,15 +27,13 @@ jobs:
           import urllib.error
           from datetime import datetime, timezone
 
-          token = os.environ["GH_TOKEN"]
           username = os.environ["USERNAME"]
           year = datetime.now(timezone.utc).year
 
           headers = {
-              "Authorization": f"Bearer {token}",
               "Accept": "application/vnd.github+json",
               "X-GitHub-Api-Version": "2022-11-28",
-              "User-Agent": username
+              "User-Agent": f"{username}-readme-updater"
           }
 
           def fetch_json(url):
@@ -45,24 +42,28 @@ jobs:
                   with urllib.request.urlopen(req) as resp:
                       return json.loads(resp.read().decode("utf-8"))
               except urllib.error.HTTPError as e:
-                  print(f"HTTP Error {e.code} for {url}: {e.read().decode()}")
+                  print(f"HTTP Error {e.code} on {url}: {e.read().decode()}")
                   raise
 
+          # 1. Total commits in current year
           commits_data = fetch_json(
               f"https://api.github.com/search/commits?q=author:{username}+committer-date:{year}-01-01..{year}-12-31"
           )
           total_commits = commits_data.get("total_count", 0)
 
+          # 2. Total PRs
           prs_data = fetch_json(
               f"https://api.github.com/search/issues?q=author:{username}+type:pr"
           )
           total_prs = prs_data.get("total_count", 0)
 
+          # 3. Total Issues
           issues_data = fetch_json(
               f"https://api.github.com/search/issues?q=author:{username}+type:issue"
           )
           total_issues = issues_data.get("total_count", 0)
 
+          # 4. Public repositories count
           repos_data = fetch_json(
               f"https://api.github.com/users/{username}/repos?per_page=100&type=all"
           )
@@ -101,7 +102,7 @@ jobs:
           with open("README.md", "w", encoding="utf-8") as f:
               f.write(updated)
 
-          print("Successfully updated README.md with:", json.dumps(stats_obj))
+          print("Updated stats:", json.dumps(stats_obj))
           EOF
 
       - name: Commit and push if changed
