@@ -4,12 +4,17 @@ on:
   schedule:
     - cron: '0 */6 * * *'
   workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
 
 permissions:
   contents: write
 
 jobs:
   update-stats:
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -85,8 +90,8 @@ jobs:
           with open("README.md", "r", encoding="utf-8") as f:
               content = f.read()
 
-          if "<!-- START_SECTION:stats -->" not in content:
-              raise RuntimeError("Missing <!-- START_SECTION:stats --> marker in README.md")
+          if "<!-- START_SECTION:stats -->" not in content or "<!-- END_SECTION:stats -->" not in content:
+              raise RuntimeError("Both <!-- START_SECTION:stats --> and <!-- END_SECTION:stats --> must exist in README.md")
 
           updated = re.sub(
               r"<!-- START_SECTION:stats -->.*?<!-- END_SECTION:stats -->",
@@ -106,4 +111,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add README.md
-          git diff --quiet && git diff --staged --quiet || (git commit -m "chore: update dynamic GitHub JSON stats" && git push)
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: update dynamic GitHub JSON stats [skip ci]"
+            git push
+          else
+            echo "No changes to commit."
+          fi
