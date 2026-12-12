@@ -9,6 +9,7 @@
         "Contributed to (last year)": "0 🤝"
     }
 }
+```
 
 ## 📊 GitHub Stats  
 <div align="center">
