@@ -1,0 +1,115 @@
+name: Update README JSON Stats
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-stats:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Fetch GitHub Stats & Update README
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          USERNAME: Bombe-19
+        run: |
+          python3 - << 'EOF'
+          import os
+          import re
+          import json
+          import urllib.request
+          from datetime import datetime, timezone
+
+          token = os.environ["GH_TOKEN"]
+          username = os.environ["USERNAME"]
+          year = datetime.now(timezone.utc).year
+
+          query = """
+          query($login: String!,$from: DateTime!) {
+            user(login: $login) {
+              contributionsCollection(from: $from) {
+                totalCommitContributions
+                restrictedContributionsCount
+                totalPullRequestContributions
+                totalIssueContributions
+              }
+              repositoriesContributedTo(contributionTypes: [COMMIT, ISSUE, PULL_REQUEST, REPOSITORY]) {
+                totalCount
+              }
+            }
+          }
+          """
+
+          payload = json.dumps({
+              "query": query,
+              "variables": {
+                  "login": username,
+                  "from": f"{year}-01-01T00:00:00Z"
+              }
+          }).encode("utf-8")
+
+          req = urllib.request.Request(
+              "[https://api.github.com/graphql](https://api.github.com/graphql)",
+              data=payload,
+              headers={
+                  "Authorization": f"Bearer {token}",
+                  "Content-Type": "application/json"
+              }
+          )
+
+          with urllib.request.urlopen(req) as resp:
+              body = json.loads(resp.read().decode("utf-8"))
+              if "errors" in body:
+                  raise RuntimeError(f"GraphQL error: {body['errors']}")
+              data = body["data"]["user"]
+
+          cc = data["contributionsCollection"]
+          total_commits = cc["totalCommitContributions"] + cc["restrictedContributionsCount"]
+          total_prs = cc["totalPullRequestContributions"]
+          total_issues = cc["totalIssueContributions"]
+          contributed_to = data["repositoriesContributedTo"]["totalCount"]
+
+          stats_obj = {
+              f"{username}'s GitHub Stats": {
+                  f"Total Commits in {year}": f"{total_commits} 🔥",
+                  "Total PRs": f"{total_prs} 🚀",
+                  "Total Issues": f"{total_issues} 📬",
+                  "Contributed to (last year)": f"{contributed_to} 🤝"
+              }
+          }
+
+          new_block = (
+              "<!-- START_SECTION:stats -->\n"
+              "```json\n"
+              f"{json.dumps(stats_obj, indent=4)}\n"
+              "```\n"
+              "<!-- END_SECTION:stats -->"
+          )
+
+          with open("README.md", "r", encoding="utf-8") as f:
+              content = f.read()
+
+          updated = re.sub(
+              r"<!-- START_SECTION:stats -->.*?<!-- END_SECTION:stats -->",
+              new_block,
+              content,
+              flags=re.DOTALL
+          )
+
+          with open("README.md", "w", encoding="utf-8") as f:
+              f.write(updated)
+          EOF
+
+      - name: Commit and push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git diff --quiet && git diff --staged --quiet || (git commit -m "chore: update dynamic GitHub JSON stats" && git push)
