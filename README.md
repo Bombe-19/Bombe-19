@@ -1,14 +1,14 @@
 ## Contibution 
+<!-- START_SECTION:stats -->
 ```json
 {
-    "Bombe-19's GitHub Stats, Rank: C": {
-        "Total Commits in 2025": "175 🔥",
+    "Bombe-19's GitHub Stats": {
+        "Total Commits in 2026": "Loading...",
         "Total PRs": "0 🚀",
-        "Total Issues": "1 📬",
-        "Contributed to (last year)": "33 🤝"
+        "Total Issues": "0 📬",
+        "Contributed to (last year)": "0 🤝"
     }
 }
-```
 
 ## 📊 GitHub Stats  
 <div align="center">
