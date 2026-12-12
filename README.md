@@ -1,15 +1,4 @@
-## Contibution 
-<!-- START_SECTION:stats -->
-```json
-{
-    "Bombe-19's GitHub Stats": {
-        "Total Commits in 2026": "Loading...",
-        "Total PRs": "0 🚀",
-        "Total Issues": "0 📬",
-        "Contributed to (last year)": "0 🤝"
-    }
-}
-```
+
 
 ## 📊 GitHub Stats  
 <div align="center">
@@ -51,4 +40,16 @@
 
 ## 🛠️ Tools & Frameworks  
 [![My Skills](https://skillicons.dev/icons?i=html,css,js,react,nodejs,php,mysql,git)](https://skillicons.dev)
+
+## Contribution
+<!-- START_SECTION:stats -->
+```json
+{
+    "Bombe-19's GitHub Stats": {
+        "Total Commits in 2026": "Loading...",
+        "Total PRs": "0 🚀",
+        "Total Issues": "0 📬",
+        "Contributed to (last year)": "0 🤝"
+    }
+}
 
