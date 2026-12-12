@@ -44,10 +44,10 @@
 ```json
 {
     "Bombe-19's GitHub Stats": {
-        "Total Commits in 2026": "Loading...",
-        "Total PRs": "0 🚀",
+        "Total Commits in 2026": "116 🔥",
+        "Total PRs": "3 🚀",
         "Total Issues": "0 📬",
-        "Contributed to (repos)": "0 🤝"
+        "Contributed to (repos)": "18 🤝"
     }
 }
 ```
